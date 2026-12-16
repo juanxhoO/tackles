@@ -52,48 +52,6 @@ export function HabitCard({
           </span>
         </div>
       </div>
-
-      <div className="mt-4 grid grid-cols-7 gap-2">
-        {last7Days.map((day) => {
-          const done = completedSet.has(day.key)
-          return (
-            <button
-              key={day.key}
-              type="button"
-              onClick={() => onToggleDate(habit.id, day.key)}
-              aria-pressed={done}
-              aria-label={`${habit.name} on ${day.weekday} ${day.dayNumber}: ${done ? 'completed' : 'not completed'}`}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl py-2 text-xs transition ${done
-                ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-500/25'
-                : 'border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:bg-slate-800/70'
-                } ${day.isToday ? 'ring-2 ring-emerald-400/60 ring-offset-2 ring-offset-slate-900' : ''}`}
-            >
-              <span
-                className={`text-[10px] font-medium ${done ? 'text-slate-900' : 'text-slate-400'}`}
-              >
-                {day.weekday}
-              </span>
-              <span className="mt-0.5 text-sm font-semibold">
-                {day.dayNumber}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => onToggleDate(habit.id, activeDateKey)}
-        className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${isDoneOnSelectedDate
-          ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/20'
-          : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-          }`}
-      >
-        <Check className="h-4 w-4" />
-        {isDoneOnSelectedDate
-          ? `Completed${isTodaySelected ? ' today' : ''} — tap to undo`
-          : `Mark ${isTodaySelected ? 'today' : activeDateKey} complete`}
-      </button>
     </article>
   )
 }

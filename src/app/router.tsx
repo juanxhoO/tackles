@@ -1,9 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AppLayout } from '../components/layout/AppLayout'
-import { HabitsPage } from '../pages/HabitsPage'
 import { SettingsPage } from '../pages/SettingsPage'
 import { StatsPage } from '../pages/StatsPage'
 import { TodayPage } from '../pages/TodayPage'
+import HabitsPage from '../pages/HabitsPage'
 
 export const router = createBrowserRouter([
   {

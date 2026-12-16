@@ -7,6 +7,8 @@ import {
 } from '../components/shared/WeeklyDayPicker'
 import { getWeekDays, toLocalDateKey } from '../utils/dates'
 import { useHabitStore } from '../stores/useHabitStore'
+import RangeSelector from '../components/shared/RangeSelector'
+import HabitProgressCard from '../components/shared/HabitsProgress'
 
 export function TodayPage() {
   const habits = useHabitStore((state) => state.habits)
@@ -60,6 +62,7 @@ export function TodayPage() {
 
   return (
     <div className="space-y-4">
+      <HabitProgressCard completed={habits.filter(h => h.completedDates.includes(selectedDate)).length} total={habits.length}></HabitProgressCard>
       <WeeklyDayPicker
         days={weekDays}
         selectedDate={selectedDate}
@@ -67,6 +70,12 @@ export function TodayPage() {
         dayStatus={dayStatus}
       />
 
+
+      <RangeSelector
+        selectedRange={selectedDate}
+        onSelectRange={setSelectedDate}
+        rangeStatus={dayStatus}
+      ></RangeSelector>
       {habits.map((habit) => (
         <HabitCard
           key={habit.id}
