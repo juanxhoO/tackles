@@ -30,3 +30,28 @@ export function getLastNDays(days: number): DayItem[] {
   return result
 }
 
+export function getWeekDays(referenceDate = new Date()): DayItem[] {
+  const todayKey = toLocalDateKey(new Date())
+  const startOfWeek = new Date(referenceDate)
+  // Monday = 0, Sunday = 6
+  const mondayOffset = (startOfWeek.getDay() + 6) % 7
+  startOfWeek.setDate(startOfWeek.getDate() - mondayOffset)
+
+  const result: DayItem[] = []
+  for (let i = 0; i < 7; i += 1) {
+    const date = new Date(startOfWeek)
+    date.setDate(startOfWeek.getDate() + i)
+    const key = toLocalDateKey(date)
+    result.push({
+      key,
+      weekday: date
+        .toLocaleDateString(undefined, { weekday: 'narrow' })
+        .toUpperCase(),
+      dayNumber: date.getDate(),
+      isToday: key === todayKey,
+    })
+  }
+
+  return result
+}
+

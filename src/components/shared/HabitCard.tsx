@@ -6,18 +6,25 @@ import { calculateStreak } from '../../utils/streaks'
 
 interface HabitCardProps {
   habit: Habit
+  selectedDate?: string
   onToggleDate: (habitId: string, dateKey: string) => void
 }
 
-export function HabitCard({ habit, onToggleDate }: HabitCardProps) {
+export function HabitCard({
+  habit,
+  selectedDate,
+  onToggleDate,
+}: HabitCardProps) {
   const last7Days = useMemo(() => getLastNDays(7), [])
   const todayKey = last7Days[last7Days.length - 1].key
+  const activeDateKey = selectedDate ?? todayKey
   const completedSet = useMemo(
     () => new Set(habit.completedDates),
     [habit.completedDates],
   )
 
-  const isDoneToday = completedSet.has(todayKey)
+  const isDoneOnSelectedDate = completedSet.has(activeDateKey)
+  const isTodaySelected = activeDateKey === todayKey
   const streak = useMemo(
     () => calculateStreak(habit.completedDates),
     [habit.completedDates],
@@ -76,14 +83,16 @@ export function HabitCard({ habit, onToggleDate }: HabitCardProps) {
 
       <button
         type="button"
-        onClick={() => onToggleDate(habit.id, todayKey)}
-        className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${isDoneToday
+        onClick={() => onToggleDate(habit.id, activeDateKey)}
+        className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${isDoneOnSelectedDate
           ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/20'
           : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
           }`}
       >
         <Check className="h-4 w-4" />
-        {isDoneToday ? 'Completed today — tap to undo' : 'Mark today complete'}
+        {isDoneOnSelectedDate
+          ? `Completed${isTodaySelected ? ' today' : ''} — tap to undo`
+          : `Mark ${isTodaySelected ? 'today' : activeDateKey} complete`}
       </button>
     </article>
   )
