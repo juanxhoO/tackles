@@ -1,8 +1,8 @@
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import { habitService } from '../services/habit.service'
 import {
     ArrowLeft,
-    BellRing,
     BookOpen,
     Droplets,
     FileEdit,
@@ -60,12 +60,10 @@ const WEEKDAYS: { key: WeekdayKey; label: string }[] = [
 const UNIT_OPTIONS = ['ideas', 'vasos', 'minutos', 'páginas', 'km'];
 
 interface CreateHabitPageProps {
-    onCreateHabit?: (data: CreateHabitFormValues) => Promise<void> | void;
     onCancel?: () => void;
 }
 
 export function CreateHabitPage({
-    onCreateHabit,
     onCancel,
 }: CreateHabitPageProps) {
     const navigate = useNavigate();
@@ -91,16 +89,7 @@ export function CreateHabitPage({
 
     const goalType = watch('goalType');
     const frequency = watch('frequency');
-    const reminderTime = watch('reminderTime');
 
-    const format12Hour = (time24: string) => {
-        if (!time24) return 'Sin recordatorio';
-        const [hoursStr, minutes] = time24.split(':');
-        const hours = Number(hoursStr);
-        const period = hours >= 12 ? 'PM' : 'AM';
-        const hour12 = hours % 12 || 12;
-        return `${String(hour12).padStart(2, '0')}:${minutes} ${period}`;
-    };
 
     const handleBack = () => {
         if (onCancel) {
@@ -111,13 +100,14 @@ export function CreateHabitPage({
     };
 
     const onSubmit = async (values: CreateHabitFormValues) => {
-        if (onCreateHabit) {
-            await onCreateHabit(values);
-        } else {
-            console.log('Created habit:', values);
-            navigate('/');
+        try {
+            await habitService.create(values)
+
+            navigate('/')
+        } catch (error) {
+            console.error('Error creating habit:', error)
         }
-    };
+    }
 
     return (
         <div className="min-h-screen bg-[#FFF8F5] text-[#211A16] antialiased">
