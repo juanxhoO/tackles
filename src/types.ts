@@ -11,6 +11,8 @@ export type WeekdayKey = 'L' | 'M' | 'X' | 'J' | 'V' | 'S' | 'D';
 export interface Habit {
   id: string;
   name: string;
+  goal?: string;
+  completedDates?: string[];
   icon: string;
 
   goalType: GoalType;

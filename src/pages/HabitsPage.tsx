@@ -1,4 +1,3 @@
-import React from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -164,8 +163,8 @@ export function CreateHabitPage({
                   },
                 })}
                 className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#211A16] placeholder:text-[#524439] transition-colors focus:outline-none focus:ring-1 ${errors.name
-                    ? 'border-[#BA1A1A] focus:border-[#BA1A1A] focus:ring-[#BA1A1A]'
-                    : 'border-[#D7C3B4] focus:border-[#6F3C01] focus:ring-[#6F3C01]'
+                  ? 'border-[#BA1A1A] focus:border-[#BA1A1A] focus:ring-[#BA1A1A]'
+                  : 'border-[#D7C3B4] focus:border-[#6F3C01] focus:ring-[#6F3C01]'
                   }`}
               />
             </label>
@@ -213,8 +212,8 @@ export function CreateHabitPage({
                         aria-pressed={isSelected}
                         onClick={() => field.onChange(id)}
                         className={`flex h-11 items-center justify-center rounded-xl transition-colors duration-150 ${isSelected
-                            ? 'bg-[#6F3C01] text-white'
-                            : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                          ? 'bg-[#6F3C01] text-white'
+                          : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
                           }`}
                       >
                         <Icon className="h-5 w-5" />
@@ -241,8 +240,8 @@ export function CreateHabitPage({
                     aria-pressed={field.value === 'binary'}
                     onClick={() => field.onChange('binary')}
                     className={`rounded-xl px-4 py-3 text-center text-xs font-medium transition-colors duration-150 ${field.value === 'binary'
-                        ? 'bg-[#6F3C01] text-white'
-                        : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                      ? 'bg-[#6F3C01] text-white'
+                      : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
                       }`}
                   >
                     Completar (Sí / No)
@@ -252,8 +251,8 @@ export function CreateHabitPage({
                     aria-pressed={field.value === 'numeric'}
                     onClick={() => field.onChange('numeric')}
                     className={`rounded-xl px-4 py-3 text-center text-xs font-medium transition-colors duration-150 ${field.value === 'numeric'
-                        ? 'bg-[#6F3C01] text-white'
-                        : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                      ? 'bg-[#6F3C01] text-white'
+                      : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
                       }`}
                   >
                     Meta numérica
@@ -323,8 +322,8 @@ export function CreateHabitPage({
                         aria-pressed={isSelected}
                         onClick={() => field.onChange(option.value)}
                         className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${isSelected
-                            ? 'bg-[#6F3C01] text-white'
-                            : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                          ? 'bg-[#6F3C01] text-white'
+                          : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
                           }`}
                       >
                         {option.label}
@@ -375,8 +374,8 @@ export function CreateHabitPage({
                           aria-pressed={active}
                           onClick={() => toggleDay(key)}
                           className={`h-10 rounded-full text-xs font-medium transition-colors ${active
-                              ? 'bg-[#3A6758] text-white'
-                              : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                            ? 'bg-[#3A6758] text-white'
+                            : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
                             }`}
                         >
                           {key}

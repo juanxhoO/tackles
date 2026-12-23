@@ -6,11 +6,11 @@ export function StatsPage() {
   const habits = useHabitStore((state) => state.habits)
 
   const totalCheckIns = habits.reduce(
-    (sum, habit) => sum + habit.completedDates.length,
+    (sum, habit) => sum + (habit.completedDates || []).length,
     0,
   )
   const bestStreak = habits.reduce(
-    (max, habit) => Math.max(max, calculateStreak(habit.completedDates)),
+    (max, habit) => Math.max(max, calculateStreak(habit.completedDates || [])),
     0,
   )
 
@@ -44,7 +44,7 @@ export function StatsPage() {
         </h2>
         <div className="space-y-3">
           {habits.map((habit) => {
-            const streak = calculateStreak(habit.completedDates)
+            const streak = calculateStreak(habit.completedDates || [])
             return (
               <div
                 key={habit.id}
@@ -52,7 +52,7 @@ export function StatsPage() {
               >
                 <span className="font-medium text-slate-100">{habit.name}</span>
                 <span className="text-xs text-slate-400">
-                  {streak}d streak · {habit.completedDates.length} total
+                  {streak}d streak · {(habit.completedDates || []).length} total
                 </span>
               </div>
             )

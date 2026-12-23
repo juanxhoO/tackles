@@ -33,8 +33,8 @@ export function HabitCard({
   const isTodaySelected = activeDateKey === todayKey
 
   const streak = useMemo(
-    () => calculateStreak(habit.completedDates),
-    [habit.completedDates],
+    () => calculateStreak(habit?.completedDates || []),
+    [habit?.completedDates],
   )
 
   const [dragX, setDragX] = useState(0)
@@ -127,12 +127,12 @@ export function HabitCard({
       <div
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 flex w-full items-center px-5 transition-colors duration-150 ${isDoneOnSelectedDate
-            ? isArmed
-              ? 'bg-amber-500/25 text-amber-300'
-              : 'bg-amber-500/15 text-amber-400'
-            : isArmed
-              ? 'bg-emerald-500/30 text-emerald-300'
-              : 'bg-emerald-500/15 text-emerald-400'
+          ? isArmed
+            ? 'bg-amber-500/25 text-amber-300'
+            : 'bg-amber-500/15 text-amber-400'
+          : isArmed
+            ? 'bg-emerald-500/30 text-emerald-300'
+            : 'bg-emerald-500/15 text-emerald-400'
           }`}
       >
         <div
@@ -171,8 +171,8 @@ export function HabitCard({
           touchAction: 'pan-y',
         }}
         className={`relative rounded-2xl border p-5 shadow-xl ${isDragging
-            ? 'transition-none'
-            : 'transition-transform duration-200 ease-out'
+          ? 'transition-none'
+          : 'transition-transform duration-200 ease-out'
           } ${isDoneOnSelectedDate
             ? 'border-emerald-500/40 bg-slate-900/95'
             : 'border-slate-800 bg-slate-900/90'
@@ -182,8 +182,8 @@ export function HabitCard({
           <div className="flex min-w-0 items-center gap-3">
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors ${isDoneOnSelectedDate
-                  ? 'bg-emerald-500 text-slate-950 ring-emerald-400/50'
-                  : 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/30'
+                ? 'bg-emerald-500 text-slate-950 ring-emerald-400/50'
+                : 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/30'
                 }`}
             >
               {isDoneOnSelectedDate ? (
@@ -197,8 +197,8 @@ export function HabitCard({
               <div className="flex items-center gap-2">
                 <h2
                   className={`truncate text-base font-semibold transition-colors ${isDoneOnSelectedDate
-                      ? 'text-emerald-200 line-through decoration-emerald-500/60'
-                      : 'text-slate-100'
+                    ? 'text-emerald-200 line-through decoration-emerald-500/60'
+                    : 'text-slate-100'
                     }`}
                 >
                   {habit.name}
@@ -209,7 +209,6 @@ export function HabitCard({
                   </span>
                 )}
               </div>
-              <p className="truncate text-xs text-slate-400">{habit.goal}</p>
             </div>
           </div>
 

@@ -1,4 +1,5 @@
 import { useForm, Controller } from 'react-hook-form';
+import type { FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom';
 import { habitService } from '../services/habit.service'
 import {
@@ -98,15 +99,28 @@ export function CreateHabitPage({
             navigate(-1);
         }
     };
-
     const onSubmit = async (values: CreateHabitFormValues) => {
+        console.log('SUBMIT STARTED', values)
+
         try {
             await habitService.create(values)
 
+            console.log('HABIT SAVED')
+
             navigate('/')
         } catch (error) {
-            console.error('Error creating habit:', error)
+            console.error('HABIT CREATION ERROR:', error)
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : 'Unknown error creating habit',
+            )
         }
+    }
+
+    const onInvalid = (errors: FieldErrors<CreateHabitFormValues>) => {
+        console.log('FORM VALIDATION ERRORS:', errors)
     }
 
     return (
@@ -133,7 +147,7 @@ export function CreateHabitPage({
                 </header>
 
                 <form
-                    onSubmit={handleSubmit(onSubmit)}
+                    onSubmit={handleSubmit(onSubmit, onInvalid)}
                     noValidate
                     className="flex flex-1 flex-col gap-6 px-5 pt-6"
                 >

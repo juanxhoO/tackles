@@ -52,8 +52,7 @@ export const habitService = {
             icon: input.icon,
 
             goalType: input.goalType,
-            targetAmount:
-                input.goalType === 'numeric' ? input.targetAmount : null,
+            targetAmount: input.goalType === 'numeric' ? input.targetAmount : null,
             unit: input.goalType === 'numeric' ? input.unit : null,
 
             moment: input.moment,

@@ -21,7 +21,16 @@ function createInitialHabits(): Habit[] {
   return [
     {
       id: 'drink-water',
+      targetAmount: 2000,
+      unit: "ml",
+      moment: "morning",
       name: 'Drink 2L of Water',
+      frequency: ["L"],
+      goalType: "numeric",
+      isActive: true,
+      reminderTime: "11:00 AM",
+      updatedAt: today.toISOString(),
+      icon: "",
       goal: 'Daily hydration target',
       completedDates: [toLocalDateKey(twoDaysAgo), toLocalDateKey(yesterday)],
       createdAt: today.toISOString(),
@@ -38,27 +47,36 @@ export const useHabitStore = create<HabitState>()(
         set((state) => ({
           habits: state.habits.map((habit) => {
             if (habit.id !== habitId) return habit
-            const exists = habit.completedDates.includes(dateKey)
+            const currentDates = habit.completedDates ?? []
+            const exists = currentDates.includes(dateKey)
             const completedDates = exists
-              ? habit.completedDates.filter((d) => d !== dateKey)
-              : [...habit.completedDates, dateKey].sort()
+              ? currentDates.filter((d) => d !== dateKey)
+              : [...currentDates, dateKey].sort()
             return { ...habit, completedDates }
           }),
         })),
 
       addHabit: (name, goal) =>
-        set((state) => ({
-          habits: [
-            ...state.habits,
-            {
-              id: crypto.randomUUID(),
-              name: name.trim(),
-              goal: goal.trim() || 'Daily habit',
-              completedDates: [],
-              createdAt: new Date().toISOString(),
-            },
-          ],
-        })),
+        set((state) => {
+          const now = new Date().toISOString()
+          const newHabit: Habit = {
+            id: crypto.randomUUID(),
+            name: name.trim(),
+            goal: goal.trim() || 'Daily habit',
+            completedDates: [],
+            icon: '',
+            goalType: 'binary',
+            targetAmount: null,
+            unit: null,
+            moment: 'morning',
+            frequency: [],
+            reminderTime: null,
+            isActive: true,
+            createdAt: now,
+            updatedAt: now,
+          }
+          return { habits: [...state.habits, newHabit] }
+        }),
 
       removeHabit: (habitId) =>
         set((state) => ({

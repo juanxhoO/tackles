@@ -1,6 +1,4 @@
 import Chip from '../ui/Chip';
-import Card from '../ui/Card';
-import ProgressBar from '../ui/Progressbar';
 export type RangeCompletionStatus = 'all' | 'some' | 'none';
 export type DayRangeKey = 'today' | 'morning' | 'afternoon' | 'night';
 
