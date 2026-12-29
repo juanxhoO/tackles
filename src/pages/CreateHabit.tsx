@@ -1,16 +1,8 @@
 import { useForm, Controller } from 'react-hook-form';
-import type { FieldErrors } from 'react-hook-form'
+import type { FieldErrors } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { habitService } from '../services/habit.service'
-import {
-    ArrowLeft,
-    BookOpen,
-    Droplets,
-    FileEdit,
-    Footprints,
-    Moon,
-    Sparkles,
-} from 'lucide-react';
+import { habitService } from '../services/habit.service';
+import { IconSelector } from '../components/shared/IconSelector';
 import Dropdown, {
     DropdownTrigger,
     DropdownMenu,
@@ -31,15 +23,6 @@ export interface CreateHabitFormValues {
     frequency: WeekdayKey[];
     reminderTime: string;
 }
-
-const ICON_OPTIONS = [
-    { id: 'edit_note', label: 'Nota', Icon: FileEdit },
-    { id: 'water_drop', label: 'Agua', Icon: Droplets },
-    { id: 'directions_run', label: 'Ejercicio', Icon: Footprints },
-    { id: 'menu_book', label: 'Lectura', Icon: BookOpen },
-    { id: 'self_improvement', label: 'Mindfulness', Icon: Sparkles },
-    { id: 'bedtime', label: 'Descanso', Icon: Moon },
-] as const;
 
 const MOMENT_OPTIONS: { value: MomentOfDay; label: string }[] = [
     { value: 'morning', label: 'Mañana' },
@@ -91,7 +74,6 @@ export function CreateHabitPage({
     const goalType = watch('goalType');
     const frequency = watch('frequency');
 
-
     const handleBack = () => {
         if (onCancel) {
             onCancel();
@@ -99,49 +81,42 @@ export function CreateHabitPage({
             navigate(-1);
         }
     };
+
     const onSubmit = async (values: CreateHabitFormValues) => {
-        console.log('SUBMIT STARTED', values)
+        console.log('SUBMIT STARTED', values);
 
         try {
-            await habitService.create(values)
+            await habitService.create(values);
 
-            console.log('HABIT SAVED')
+            console.log('HABIT SAVED');
 
-            navigate('/')
+            navigate('/');
         } catch (error) {
-            console.error('HABIT CREATION ERROR:', error)
+            console.error('HABIT CREATION ERROR:', error);
 
             alert(
                 error instanceof Error
                     ? error.message
                     : 'Unknown error creating habit',
-            )
+            );
         }
-    }
+    };
 
     const onInvalid = (errors: FieldErrors<CreateHabitFormValues>) => {
-        console.log('FORM VALIDATION ERRORS:', errors)
-    }
+        console.log('FORM VALIDATION ERRORS:', errors);
+    };
 
     return (
-        <div className="min-h-screen bg-[#FFF8F5] text-[#211A16] antialiased">
-            <div className="mx-auto flex min-h-screen max-w-[430px] flex-col bg-[#FFF8F5] pb-8">
+        <div className="min-h-screen bg-slate-950 text-slate-100 antialiased">
+            <div className="mx-auto flex min-h-screen max-w-[430px] flex-col bg-slate-950 pb-8">
                 {/* Contextual Task Header */}
-                <header className="flex items-center justify-between gap-4 border-b border-[#D7C3B4] px-5 pt-6 pb-4">
+                <header className="flex items-center justify-between gap-4 border-b border-slate-800 px-5 pt-6 pb-4">
                     <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={handleBack}
-                            aria-label="Volver a Hoy"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D7C3B4] bg-white text-[#211A16] transition-colors duration-150 hover:bg-[#FEF1E9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6F3C01]"
-                        >
-                            <ArrowLeft className="h-5 w-5" />
-                        </button>
-                        <h1 className="text-[22px] font-semibold tracking-tight text-[#211A16]">
+                        <h1 className="text-[22px] font-semibold tracking-tight text-slate-100">
                             Crear hábito
                         </h1>
                     </div>
-                    <span className="text-xs font-medium tracking-wide text-[#524439]">
+                    <span className="text-xs font-medium tracking-wide text-slate-400">
                         Personalizable
                     </span>
                 </header>
@@ -154,7 +129,7 @@ export function CreateHabitPage({
                     {/* Habit Name */}
                     <section className="flex flex-col gap-2">
                         <label className="flex flex-col gap-1">
-                            <span className="text-sm font-semibold text-[#211A16]">
+                            <span className="text-sm font-semibold text-slate-200">
                                 Nombre del hábito
                             </span>
                             <input
@@ -168,54 +143,35 @@ export function CreateHabitPage({
                                         message: 'Debe tener al menos 2 caracteres',
                                     },
                                 })}
-                                className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#211A16] placeholder:text-[#524439] transition-colors focus:outline-none focus:ring-1 ${errors.name
-                                    ? 'border-[#BA1A1A] focus:border-[#BA1A1A] focus:ring-[#BA1A1A]'
-                                    : 'border-[#D7C3B4] focus:border-[#6F3C01] focus:ring-[#6F3C01]'
+                                className={`w-full rounded-xl border bg-slate-900 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-1 ${errors.name
+                                    ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+                                    : 'border-slate-800 focus:border-emerald-500 focus:ring-emerald-500'
                                     }`}
                             />
                         </label>
 
                         {errors.name && (
-                            <p role="alert" className="text-xs font-medium text-[#BA1A1A]">
+                            <p role="alert" className="text-xs font-medium text-red-400">
                                 {errors.name.message}
                             </p>
                         )}
                     </section>
 
                     {/* Icon Selector */}
-                    <section className="flex flex-col gap-2">
-                        <span className="text-sm font-semibold text-[#211A16]">Ícono</span>
-                        <Controller
-                            control={control}
-                            name="icon"
-                            render={({ field }) => (
-                                <div className="grid grid-cols-6 gap-2">
-                                    {ICON_OPTIONS.map(({ id, label, Icon }) => {
-                                        const isSelected = field.value === id;
-                                        return (
-                                            <button
-                                                key={id}
-                                                type="button"
-                                                aria-label={label}
-                                                aria-pressed={isSelected}
-                                                onClick={() => field.onChange(id)}
-                                                className={`flex h-11 items-center justify-center rounded-xl transition-colors duration-150 ${isSelected
-                                                    ? 'bg-[#6F3C01] text-white'
-                                                    : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
-                                                    }`}
-                                            >
-                                                <Icon className="h-5 w-5" />
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        />
-                    </section>
+                    <Controller
+                        control={control}
+                        name="icon"
+                        render={({ field }) => (
+                            <IconSelector
+                                value={field.value}
+                                onChange={field.onChange}
+                            />
+                        )}
+                    />
 
                     {/* Goal Type: Binary vs Numeric */}
                     <section className="flex flex-col gap-2">
-                        <span className="text-sm font-semibold text-[#211A16]">
+                        <span className="text-sm font-semibold text-slate-200">
                             Tipo de seguimiento
                         </span>
                         <Controller
@@ -228,8 +184,8 @@ export function CreateHabitPage({
                                         aria-pressed={field.value === 'binary'}
                                         onClick={() => field.onChange('binary')}
                                         className={`rounded-xl px-4 py-3 text-center text-xs font-medium transition-colors duration-150 ${field.value === 'binary'
-                                            ? 'bg-[#6F3C01] text-white'
-                                            : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                                            ? 'bg-emerald-500 text-slate-950'
+                                            : 'border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
                                             }`}
                                     >
                                         Completar (Sí / No)
@@ -239,8 +195,8 @@ export function CreateHabitPage({
                                         aria-pressed={field.value === 'numeric'}
                                         onClick={() => field.onChange('numeric')}
                                         className={`rounded-xl px-4 py-3 text-center text-xs font-medium transition-colors duration-150 ${field.value === 'numeric'
-                                            ? 'bg-[#6F3C01] text-white'
-                                            : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                                            ? 'bg-emerald-500 text-slate-950'
+                                            : 'border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
                                             }`}
                                     >
                                         Meta numérica
@@ -252,7 +208,7 @@ export function CreateHabitPage({
                         {goalType === 'numeric' && (
                             <div className="grid grid-cols-2 gap-2 pt-1">
                                 <label className="flex flex-col gap-1">
-                                    <span className="text-xs font-medium text-[#524439]">
+                                    <span className="text-xs font-medium text-slate-400">
                                         Cantidad diaria
                                     </span>
                                     <input
@@ -263,17 +219,17 @@ export function CreateHabitPage({
                                             required: 'Requerido',
                                             min: { value: 1, message: 'Mínimo 1' },
                                         })}
-                                        className="w-full rounded-xl border border-[#D7C3B4] bg-white px-3 py-2.5 font-mono text-sm font-medium text-[#211A16] tabular-nums focus:border-[#6F3C01] focus:outline-none focus:ring-1 focus:ring-[#6F3C01]"
+                                        className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 font-mono text-sm font-medium text-slate-100 tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                                     />
                                     {errors.targetAmount && (
-                                        <span className="text-xs text-[#BA1A1A]">
+                                        <span className="text-xs text-red-400">
                                             {errors.targetAmount.message}
                                         </span>
                                     )}
                                 </label>
 
                                 <div className="flex flex-col gap-1">
-                                    <span className="text-xs font-medium text-[#524439]">
+                                    <span className="text-xs font-medium text-slate-400">
                                         Unidad
                                     </span>
                                     <Controller
@@ -281,10 +237,10 @@ export function CreateHabitPage({
                                         name="unit"
                                         render={({ field }) => (
                                             <Dropdown className="w-full">
-                                                <DropdownTrigger className="w-full !justify-between !rounded-xl !border-[#D7C3B4] !bg-white !px-3 !py-2.5 !text-sm !font-normal !text-[#211A16] !shadow-none hover:!bg-[#FEF1E9] focus-visible:!ring-[#6F3C01]">
+                                                <DropdownTrigger className="w-full !justify-between !rounded-xl !border-slate-800 !bg-slate-900 !px-3 !py-2.5 !text-sm !font-normal !text-slate-100 !shadow-none hover:!bg-slate-800 focus-visible:!ring-emerald-500">
                                                     <span className="truncate">{field.value}</span>
                                                 </DropdownTrigger>
-                                                <DropdownMenu className="!w-full !min-w-0 !rounded-xl !border-[#D7C3B4] !bg-white">
+                                                <DropdownMenu className="!w-full !min-w-0 !rounded-xl !border-slate-800 !bg-slate-900">
                                                     {UNIT_OPTIONS.map((unit) => {
                                                         const isSelected = field.value === unit;
                                                         return (
@@ -293,8 +249,8 @@ export function CreateHabitPage({
                                                                 onClick={() => field.onChange(unit)}
                                                                 className={
                                                                     isSelected
-                                                                        ? '!bg-[#FEF1E9] !font-semibold !text-[#6F3C01]'
-                                                                        : '!text-[#211A16] hover:!bg-[#FEF1E9]/60'
+                                                                        ? '!bg-emerald-500/15 !font-semibold !text-emerald-300'
+                                                                        : '!text-slate-200 hover:!bg-slate-800'
                                                                 }
                                                             >
                                                                 {unit}
@@ -312,7 +268,7 @@ export function CreateHabitPage({
 
                     {/* Moment of Day */}
                     <section className="flex flex-col gap-2">
-                        <span className="text-sm font-semibold text-[#211A16]">
+                        <span className="text-sm font-semibold text-slate-200">
                             Momento del día
                         </span>
                         <Controller
@@ -329,8 +285,8 @@ export function CreateHabitPage({
                                                 aria-pressed={isSelected}
                                                 onClick={() => field.onChange(option.value)}
                                                 className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${isSelected
-                                                    ? 'bg-[#6F3C01] text-white'
-                                                    : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                                                    ? 'bg-emerald-500 text-slate-950'
+                                                    : 'border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
                                                     }`}
                                             >
                                                 {option.label}
@@ -345,10 +301,10 @@ export function CreateHabitPage({
                     {/* Weekly Frequency */}
                     <section className="flex flex-col gap-2">
                         <div className="flex items-center justify-between">
-                            <span className="text-sm font-semibold text-[#211A16]">
+                            <span className="text-sm font-semibold text-slate-200">
                                 Frecuencia
                             </span>
-                            <span className="font-mono text-xs font-medium text-[#524439] tabular-nums">
+                            <span className="font-mono text-xs font-medium text-slate-400 tabular-nums">
                                 {frequency.length} {frequency.length === 1 ? 'día' : 'días'} / sem
                             </span>
                         </div>
@@ -381,8 +337,8 @@ export function CreateHabitPage({
                                                     aria-pressed={active}
                                                     onClick={() => toggleDay(key)}
                                                     className={`h-10 rounded-full text-xs font-medium transition-colors ${active
-                                                        ? 'bg-[#3A6758] text-white'
-                                                        : 'border border-[#D7C3B4] bg-white text-[#524439] hover:bg-[#FEF1E9]'
+                                                        ? 'bg-emerald-500 text-slate-950'
+                                                        : 'border border-slate-800 bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-100'
                                                         }`}
                                                 >
                                                     {key}
@@ -395,40 +351,18 @@ export function CreateHabitPage({
                         />
 
                         {errors.frequency && (
-                            <p role="alert" className="text-xs font-medium text-[#BA1A1A]">
+                            <p role="alert" className="text-xs font-medium text-red-400">
                                 {errors.frequency.message}
                             </p>
                         )}
                     </section>
-
-                    {/* Reminder */}
-                    {/* <section className="flex items-center justify-between gap-4 rounded-2xl border border-[#D7C3B4] bg-white p-4">
-                        <div className="flex items-center gap-2.5">
-                            <BellRing className="h-5 w-5 text-[#6F3C01]" />
-                            <div>
-                                <p className="text-sm font-semibold text-[#211A16]">
-                                    Recordatorio
-                                </p>
-                                <p className="font-mono text-xs font-medium text-[#524439]">
-                                    {format12Hour(reminderTime)}
-                                </p>
-                            </div>
-                        </div>
-
-                        <input
-                            type="time"
-                            aria-label="Hora del recordatorio"
-                            {...register('reminderTime')}
-                            className="rounded-xl border border-[#D7C3B4] bg-[#FEF1E9] px-2.5 py-1.5 font-mono text-xs font-medium text-[#211A16] focus:border-[#6F3C01] focus:outline-none focus:ring-1 focus:ring-[#6F3C01]"
-                        />
-                    </section> */}
 
                     {/* Submit Actions */}
                     <div className="flex flex-col gap-2 pt-2">
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#6F3C01] px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#8C5319] disabled:opacity-50"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-slate-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50"
                         >
                             {isSubmitting ? 'Guardando...' : 'Crear hábito'}
                         </button>
@@ -436,7 +370,7 @@ export function CreateHabitPage({
                         <button
                             type="button"
                             onClick={handleBack}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D7C3B4] bg-white px-6 py-3 text-sm font-semibold text-[#211A16] transition-colors hover:bg-[#FEF1E9]"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800"
                         >
                             Cancelar
                         </button>

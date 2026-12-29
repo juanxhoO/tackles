@@ -20,6 +20,14 @@ export function TodayPage() {
     toLocalDateKey(new Date()),
   )
 
+  const sortedHabits = useMemo(() => {
+    return [...habits].sort((a, b) => {
+      const aDone = a.completedDates.includes(selectedDate) ? 1 : 0
+      const bDone = b.completedDates.includes(selectedDate) ? 1 : 0
+      return aDone - bDone
+    })
+  }, [habits, selectedDate])
+
   const weekDays = useMemo(() => getWeekDays(), [])
 
   const dayStatus = useMemo(() => {
@@ -100,7 +108,7 @@ export function TodayPage() {
         rangeStatus={dayStatus}
       />
 
-      {habits.map((habit) => (
+      {sortedHabits.map((habit) => (
         <HabitCard
           key={habit.id}
           habit={habit}

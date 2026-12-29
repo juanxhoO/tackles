@@ -171,23 +171,22 @@ export const BottomNavbar = React.forwardRef<HTMLElement, BottomNavbarProps>(
                         <button
                             type="button"
                             disabled={disabled}
-                            aria-label={createLabel}
                             aria-current={activeTab === 'create' ? 'page' : undefined}
                             onClick={handleCreateClick}
-                            className={[
-                                '-mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/25 transition-all',
-                                'hover:bg-blue-700 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-                                disabled ? 'pointer-events-none opacity-50' : 'cursor-pointer',
-                            ].join(' ')}
+                            className={getTabClasses(activeTab === 'create')}
                         >
-                            {createIcon ?? <PlusIcon />}
+                            <span
+                                className={[
+                                    'flex h-8 w-8 items-center justify-center rounded-full border transition-colors',
+                                    activeTab === 'create'
+                                        ? 'border-blue-200 bg-blue-50 text-blue-600'
+                                        : 'border-slate-200 bg-slate-100 text-slate-600 group-hover:bg-slate-200',
+                                ].join(' ')}
+                            >
+                                {createIcon ?? <PlusIcon className="h-4 w-4" />}
+                            </span>
+                            <span>{createLabel}</span>
                         </button>
-                        <span
-                            className={`mt-1 text-[11px] font-medium ${activeTab === 'create' ? 'text-blue-600' : 'text-slate-500'
-                                }`}
-                        >
-                            {createLabel}
-                        </span>
                     </div>
 
                     {renderRouteTab(

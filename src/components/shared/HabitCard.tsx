@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
-import { Check, Droplets, Flame, RotateCcw } from 'lucide-react'
+import { Check, Flame, RotateCcw } from 'lucide-react'
 import type { Habit } from '../../types'
 import { getLastNDays } from '../../utils/dates'
 import { calculateStreak } from '../../utils/streaks'
+import { getHabitIcon } from './IconSelector'
 
 interface HabitCardProps {
   habit: Habit
@@ -121,6 +122,8 @@ export function HabitCard({
     resetSwipe()
   }
 
+  const HabitIcon = getHabitIcon(habit.icon)
+
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 select-none">
       {/* Right-swipe reveal track */}
@@ -174,7 +177,7 @@ export function HabitCard({
           ? 'transition-none'
           : 'transition-transform duration-200 ease-out'
           } ${isDoneOnSelectedDate
-            ? 'border-emerald-500/40 bg-slate-900/95'
+            ? 'border-red-500/40 bg-red-950/60'
             : 'border-slate-800 bg-slate-900/90'
           }`}
       >
@@ -182,14 +185,14 @@ export function HabitCard({
           <div className="flex min-w-0 items-center gap-3">
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors ${isDoneOnSelectedDate
-                ? 'bg-emerald-500 text-slate-950 ring-emerald-400/50'
+                ? 'bg-red-500/80 text-white ring-red-400/50'
                 : 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/30'
                 }`}
             >
               {isDoneOnSelectedDate ? (
                 <Check className="h-5 w-5 stroke-[2.5]" />
               ) : (
-                <Droplets className="h-5 w-5" />
+                <HabitIcon className="h-5 w-5" />
               )}
             </div>
 
@@ -197,7 +200,7 @@ export function HabitCard({
               <div className="flex items-center gap-2">
                 <h2
                   className={`truncate text-base font-semibold transition-colors ${isDoneOnSelectedDate
-                    ? 'text-emerald-200 line-through decoration-emerald-500/60'
+                    ? 'text-red-200 line-through decoration-red-400 decoration-2'
                     : 'text-slate-100'
                     }`}
                 >
