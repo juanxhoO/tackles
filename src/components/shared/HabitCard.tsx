@@ -33,7 +33,6 @@ export function HabitCard({
   )
 
   const isDoneOnSelectedDate = completedSet.has(activeDateKey)
-  const isTodaySelected = activeDateKey === todayKey
 
   const streak = useMemo(
     () => calculateStreak(habit?.completedDates || []),
