@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import type { FieldErrors } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Trash2 } from 'lucide-react';
 import { habitService } from '../services/habit.service';
 import { IconSelector } from '../components/shared/IconSelector';
 import Dropdown, {
@@ -44,19 +46,30 @@ const WEEKDAYS: { key: WeekdayKey; label: string }[] = [
 const UNIT_OPTIONS = ['ideas', 'vasos', 'minutos', 'páginas', 'km'];
 
 interface CreateHabitPageProps {
+    habitId?: string;
     onCancel?: () => void;
 }
 
 export function CreateHabitPage({
+    habitId,
     onCancel,
 }: CreateHabitPageProps) {
     const navigate = useNavigate();
+    const { id: routeId } = useParams<{ id: string }>();
+    const editingId = habitId ?? routeId;
+    const isEditMode = Boolean(editingId);
+
+    const [isLoadingHabit, setIsLoadingHabit] = useState(isEditMode);
+    const [notFound, setNotFound] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const {
         register,
         control,
         handleSubmit,
         watch,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm<CreateHabitFormValues>({
         defaultValues: {
@@ -71,6 +84,41 @@ export function CreateHabitPage({
         },
     });
 
+    useEffect(() => {
+        if (!editingId) return;
+
+        let cancelled = false;
+        setIsLoadingHabit(true);
+        setNotFound(false);
+
+        habitService
+            .getById(editingId)
+            .then((habit) => {
+                if (cancelled) return;
+                if (!habit) {
+                    setNotFound(true);
+                    return;
+                }
+                reset({
+                    name: habit.name,
+                    icon: habit.icon || 'edit_note',
+                    goalType: habit.goalType,
+                    targetAmount: habit.targetAmount ?? 1,
+                    unit: habit.unit ?? 'ideas',
+                    moment: habit.moment,
+                    frequency: habit.frequency,
+                    reminderTime: habit.reminderTime ?? '',
+                });
+            })
+            .finally(() => {
+                if (!cancelled) setIsLoadingHabit(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [editingId, reset]);
+
     const goalType = watch('goalType');
     const frequency = watch('frequency');
 
@@ -83,28 +131,77 @@ export function CreateHabitPage({
     };
 
     const onSubmit = async (values: CreateHabitFormValues) => {
-        console.log('SUBMIT STARTED', values);
-
         try {
-            await habitService.create(values);
-
-            console.log('HABIT SAVED');
+            if (isEditMode && editingId) {
+                await habitService.update(editingId, values);
+            } else {
+                await habitService.create(values);
+            }
 
             navigate('/');
         } catch (error) {
-            console.error('HABIT CREATION ERROR:', error);
+            console.error('HABIT SAVE ERROR:', error);
 
             alert(
                 error instanceof Error
                     ? error.message
-                    : 'Unknown error creating habit',
+                    : 'Unknown error saving habit',
             );
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!editingId) return;
+        if (!confirmDelete) {
+            setConfirmDelete(true);
+            return;
+        }
+
+        try {
+            setIsDeleting(true);
+            await habitService.delete(editingId);
+            navigate('/');
+        } catch (error) {
+            console.error('HABIT DELETE ERROR:', error);
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : 'Unknown error deleting habit',
+            );
+            setIsDeleting(false);
         }
     };
 
     const onInvalid = (errors: FieldErrors<CreateHabitFormValues>) => {
         console.log('FORM VALIDATION ERRORS:', errors);
     };
+
+    if (isLoadingHabit) {
+        return (
+            <div className="min-h-screen bg-slate-950 text-slate-100 antialiased">
+                <div className="mx-auto flex min-h-screen max-w-[430px] items-center justify-center px-5">
+                    <p className="text-sm text-slate-400">Cargando hábito...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (notFound) {
+        return (
+            <div className="min-h-screen bg-slate-950 text-slate-100 antialiased">
+                <div className="mx-auto flex min-h-screen max-w-[430px] flex-col items-center justify-center gap-4 px-5 text-center">
+                    <p className="text-sm text-slate-300">No se encontró el hábito.</p>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/')}
+                        className="rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+                    >
+                        Volver al inicio
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-slate-950 text-slate-100 antialiased">
@@ -113,11 +210,11 @@ export function CreateHabitPage({
                 <header className="flex items-center justify-between gap-4 border-b border-slate-800 px-5 pt-6 pb-4">
                     <div className="flex items-center gap-2">
                         <h1 className="text-[22px] font-semibold tracking-tight text-slate-100">
-                            Crear hábito
+                            {isEditMode ? 'Editar hábito' : 'Crear hábito'}
                         </h1>
                     </div>
                     <span className="text-xs font-medium tracking-wide text-slate-400">
-                        Personalizable
+                        {isEditMode ? 'Detalles' : 'Personalizable'}
                     </span>
                 </header>
 
@@ -143,7 +240,7 @@ export function CreateHabitPage({
                                         message: 'Debe tener al menos 2 caracteres',
                                     },
                                 })}
-                                className={`w-full rounded-xl border bg-slate-900 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-1 ${errors.name
+                                className={`w-full rounded-xl border bg-slate-900 px-4 py-3 text-base text-slate-100 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-1 ${errors.name
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
                                     : 'border-slate-800 focus:border-emerald-500 focus:ring-emerald-500'
                                     }`}
@@ -219,7 +316,7 @@ export function CreateHabitPage({
                                             required: 'Requerido',
                                             min: { value: 1, message: 'Mínimo 1' },
                                         })}
-                                        className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 font-mono text-sm font-medium text-slate-100 tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                                        className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 font-mono text-base font-medium text-slate-100 tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                                     />
                                     {errors.targetAmount && (
                                         <span className="text-xs text-red-400">
@@ -361,16 +458,49 @@ export function CreateHabitPage({
                     <div className="flex flex-col gap-2 pt-2">
                         <button
                             type="submit"
-                            disabled={isSubmitting}
+                            disabled={isSubmitting || isDeleting}
                             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-slate-950 transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-50"
                         >
-                            {isSubmitting ? 'Guardando...' : 'Crear hábito'}
+                            {isSubmitting
+                                ? 'Guardando...'
+                                : isEditMode
+                                    ? 'Guardar cambios'
+                                    : 'Crear hábito'}
                         </button>
+
+                        {isEditMode && (
+                            <div className="flex gap-2">
+                                <button
+                                    type="button"
+                                    disabled={isSubmitting || isDeleting}
+                                    onClick={handleDelete}
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-red-500 disabled:opacity-50"
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                    {isDeleting
+                                        ? 'Eliminando...'
+                                        : confirmDelete
+                                            ? '¿Confirmar eliminar?'
+                                            : 'Eliminar hábito'}
+                                </button>
+
+                                {confirmDelete && !isDeleting && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setConfirmDelete(false)}
+                                        className="inline-flex shrink-0 items-center justify-center rounded-full border border-slate-800 bg-slate-900 px-4 py-3 text-sm font-semibold text-slate-300 transition-colors hover:bg-slate-800"
+                                    >
+                                        No
+                                    </button>
+                                )}
+                            </div>
+                        )}
 
                         <button
                             type="button"
+                            disabled={isDeleting}
                             onClick={handleBack}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800 disabled:opacity-50"
                         >
                             Cancelar
                         </button>

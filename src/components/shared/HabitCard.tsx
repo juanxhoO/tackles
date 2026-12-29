@@ -9,6 +9,7 @@ interface HabitCardProps {
   habit: Habit
   selectedDate?: string
   onToggleDate: (habitId: string, dateKey: string) => void
+  onClick?: (habit: Habit) => void
   swipeThreshold?: number
 }
 
@@ -19,6 +20,7 @@ export function HabitCard({
   habit,
   selectedDate,
   onToggleDate,
+  onClick,
   swipeThreshold = DEFAULT_THRESHOLD_PX,
 }: HabitCardProps) {
   const last7Days = useMemo(() => getLastNDays(7), [])
@@ -111,10 +113,14 @@ export function HabitCard({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
+    const wasTap = !isDragging && isHorizontalSwipeRef.current === null
     if (isDragging) {
       commitSwipe()
     } else {
       resetSwipe()
+      if (wasTap) {
+        onClick?.(habit)
+      }
     }
   }
 
@@ -173,7 +179,7 @@ export function HabitCard({
           transform: `translate3d(${dragX}px, 0, 0)`,
           touchAction: 'pan-y',
         }}
-        className={`relative rounded-2xl border p-5 shadow-xl ${isDragging
+        className={`relative rounded-2xl border p-5 shadow-xl ${onClick ? 'cursor-pointer' : ''} ${isDragging
           ? 'transition-none'
           : 'transition-transform duration-200 ease-out'
           } ${isDoneOnSelectedDate

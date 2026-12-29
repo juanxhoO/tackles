@@ -12,6 +12,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <TodayPage /> },
       { path: 'habits', element: <HabitsPage /> },
+      { path: 'habits/:id/edit', element: <CreateHabitPage /> },
       { path: 'stats', element: <StatsPage /> },
       { path: 'create', element: <CreateHabitPage /> },
       { path: 'settings', element: <SettingsPage /> },

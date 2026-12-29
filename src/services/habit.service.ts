@@ -72,4 +72,26 @@ export const habitService = {
     async getAll(): Promise<Habit[]> {
         return habitRepository.findAll();
     },
+
+    async getById(id: string): Promise<Habit | undefined> {
+        return habitRepository.findById(id);
+    },
+
+    async update(id: string, input: CreateHabitInput): Promise<void> {
+        await habitRepository.update(id, {
+            name: input.name.trim(),
+            icon: input.icon,
+            goalType: input.goalType,
+            targetAmount: input.goalType === 'numeric' ? input.targetAmount : null,
+            unit: input.goalType === 'numeric' ? input.unit : null,
+            moment: input.moment,
+            frequency: input.frequency,
+            reminderTime: input.reminderTime || null,
+        });
+    },
+
+    async delete(id: string): Promise<void> {
+        await db.habitEntries.where('habitId').equals(id).delete();
+        await habitRepository.delete(id);
+    },
 };

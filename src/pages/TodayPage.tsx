@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { HabitCard } from '../components/shared/HabitCard'
 import {
@@ -14,6 +14,7 @@ import HabitProgressCard from '../components/shared/HabitsProgress'
 import { habitService } from '../services/habit.service'
 
 export function TodayPage() {
+  const navigate = useNavigate()
   const habits = useHabits()
 
   const [selectedDate, setSelectedDate] = useState(() =>
@@ -114,6 +115,9 @@ export function TodayPage() {
           habit={habit}
           selectedDate={selectedDate}
           onToggleDate={handleToggleDate}
+          onClick={(selectedHabit) =>
+            navigate(`/habits/${selectedHabit.id}/edit`)
+          }
         />
       ))}
     </div>
