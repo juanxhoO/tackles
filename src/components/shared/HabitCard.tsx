@@ -187,7 +187,7 @@ export function HabitCard({
             : 'border-slate-800 bg-slate-900/90'
           }`}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors ${isDoneOnSelectedDate
@@ -212,11 +212,7 @@ export function HabitCard({
                 >
                   {habit.name}
                 </h2>
-                {isTodaySelected && (
-                  <span className="shrink-0 rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
-                    Today
-                  </span>
-                )}
+
               </div>
             </div>
           </div>
