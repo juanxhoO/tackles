@@ -19,7 +19,7 @@ export function HabitCard({
   selectedDate,
   onToggleDate,
   onClick,
-  swipeThresholdRatio = 0.8,
+  swipeThresholdRatio = 0.6,
 }: HabitCardProps) {
   const last7Days = useMemo(() => getLastNDays(7), [])
   const todayKey = last7Days[last7Days.length - 1].key
@@ -135,8 +135,12 @@ export function HabitCard({
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (pointerIdRef.current !== e.pointerId) return
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId)
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+    } catch {
+      // Pointer capture may already be released by the browser
     }
     const wasTap = !isDragging && isHorizontalSwipeRef.current === null
     if (isDragging) {
@@ -164,12 +168,12 @@ export function HabitCard({
       <div
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 flex w-full items-center px-3 transition-colors duration-150 sm:px-5 ${isDoneOnSelectedDate
-            ? isArmed
-              ? 'bg-amber-500/25 text-amber-300'
-              : 'bg-amber-500/15 text-amber-400'
-            : isArmed
-              ? 'bg-emerald-500/30 text-emerald-300'
-              : 'bg-emerald-500/15 text-emerald-400'
+          ? isArmed
+            ? 'bg-amber-500/25 text-amber-300'
+            : 'bg-amber-500/15 text-amber-400'
+          : isArmed
+            ? 'bg-emerald-500/30 text-emerald-300'
+            : 'bg-emerald-500/15 text-emerald-400'
           }`}
       >
         <div
@@ -221,8 +225,8 @@ export function HabitCard({
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <div
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors sm:h-10 sm:w-10 ${isDoneOnSelectedDate
-                  ? 'bg-red-500/80 text-white ring-red-400/50'
-                  : 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/30'
+                ? 'bg-red-500/80 text-white ring-red-400/50'
+                : 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/30'
                 }`}
             >
               {isDoneOnSelectedDate ? (
@@ -236,8 +240,8 @@ export function HabitCard({
               <div className="flex items-center gap-2">
                 <h2
                   className={`truncate text-sm font-semibold transition-colors sm:text-base ${isDoneOnSelectedDate
-                      ? 'text-red-200 line-through decoration-red-400 decoration-2'
-                      : 'text-slate-100'
+                    ? 'text-red-200 line-through decoration-red-400 decoration-2'
+                    : 'text-slate-100'
                     }`}
                 >
                   {habit.name}

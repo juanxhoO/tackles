@@ -53,12 +53,9 @@ export function AppLayout() {
       <header className="mb-6 space-y-3">
         <div className="flex items-baseline justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-emerald-400 uppercase">
-              Tackles PWA
+            <p className="text-lg font-semibold tracking-wider text-emerald-400 ">
+              Tackles App
             </p>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-100">
-              Habit Tracker
-            </h1>
           </div>
           <Notification
             notifications={items}

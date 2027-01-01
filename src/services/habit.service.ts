@@ -94,4 +94,8 @@ export const habitService = {
         await db.habitEntries.where('habitId').equals(id).delete();
         await habitRepository.delete(id);
     },
+
+    async resetAllCompletions(): Promise<void> {
+        await db.habitEntries.clear();
+    },
 };

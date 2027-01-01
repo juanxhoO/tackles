@@ -16,7 +16,7 @@ export const DEFAULT_DAY_RANGES: RangeOption[] = [
 
 interface RangeSelectorProps {
     ranges?: RangeOption[];
-    selectedRange: string;
+    selectedRanges: string[];
     onSelectRange: (rangeKey: string) => void;
     rangeStatus?: Record<string, RangeCompletionStatus>;
     className?: string;
@@ -24,7 +24,7 @@ interface RangeSelectorProps {
 
 export function RangeSelector({
     ranges = DEFAULT_DAY_RANGES,
-    selectedRange,
+    selectedRanges,
     onSelectRange,
     rangeStatus = {},
     className = '',
@@ -35,7 +35,7 @@ export function RangeSelector({
             className={`flex flex-wrap items-center gap-2 ${className}`}
         >
             {ranges.map((item) => {
-                const isSelected = item.key === selectedRange;
+                const isSelected = selectedRanges.includes(item.key);
                 const status = rangeStatus[item.key] ?? 'none';
 
                 const dotClass = isSelected

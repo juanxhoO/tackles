@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Download, RefreshCw, Wifi, WifiOff, X } from 'lucide-react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-
+import { useSettingsStore } from '../../stores/useSettingsStore'
+import { useHabitStore } from '../../stores/useHabitStore'
+import { habitService } from '../../services/habit.service'
+import Button from '../ui/Button'
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -12,6 +15,13 @@ export function PwaStatusBar() {
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null)
 
+  const manuallyResetHabits = useSettingsStore(
+    (state) => state.manuallyResetHabits,
+  )
+  const resetHabits = useHabitStore((state) => state.resetHabits)
+
+
+  console.log(manuallyResetHabits)
   const {
     offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
@@ -67,11 +77,10 @@ export function PwaStatusBar() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ${
-            isOnline
-              ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30'
-              : 'bg-amber-500/10 text-amber-300 ring-amber-500/30'
-          }`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ${isOnline
+            ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30'
+            : 'bg-amber-500/10 text-amber-300 ring-amber-500/30'
+            }`}
         >
           {isOnline ? (
             <Wifi className="h-3.5 w-3.5" />
@@ -80,6 +89,18 @@ export function PwaStatusBar() {
           )}
           {isOnline ? 'Online' : 'Offline mode'}
         </span>
+
+
+        {manuallyResetHabits ? (
+          <Button
+            onClick={() => {
+              void habitService.resetAllCompletions()
+              resetHabits()
+            }}
+          >
+            Reset Habits
+          </Button>
+        ) : null}
 
         {installPrompt && (
           <button

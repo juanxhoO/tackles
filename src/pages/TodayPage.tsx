@@ -9,7 +9,10 @@ import {
 
 import { getWeekDays, toLocalDateKey } from '../utils/dates'
 import { useHabits } from '../hooks/useHabits'
-import RangeSelector from '../components/shared/RangeSelector'
+import RangeSelector, {
+  DEFAULT_DAY_RANGES,
+  type RangeCompletionStatus,
+} from '../components/shared/RangeSelector'
 import HabitProgressCard from '../components/shared/HabitsProgress'
 import { habitService } from '../services/habit.service'
 
@@ -20,13 +23,65 @@ export function TodayPage() {
   const [selectedDate, setSelectedDate] = useState(() =>
     toLocalDateKey(new Date()),
   )
+  const [selectedRanges, setSelectedRanges] = useState<string[]>(['today'])
+
+  const handleSelectRange = (rangeKey: string) => {
+    if (rangeKey === 'today') {
+      setSelectedRanges(['today'])
+      return
+    }
+
+    setSelectedRanges((prev) => {
+      const withoutToday = prev.filter((r) => r !== 'today')
+      const next = withoutToday.includes(rangeKey)
+        ? withoutToday.filter((r) => r !== rangeKey)
+        : [...withoutToday, rangeKey]
+      return next.length > 0 ? next : ['today']
+    })
+  }
+
+  const filteredHabits = useMemo(() => {
+    if (selectedRanges.includes('today') || selectedRanges.length === 0) {
+      return habits
+    }
+    return habits.filter((habit) => selectedRanges.includes(habit.moment))
+  }, [habits, selectedRanges])
 
   const sortedHabits = useMemo(() => {
-    return [...habits].sort((a, b) => {
+    return [...filteredHabits].sort((a, b) => {
       const aDone = a.completedDates.includes(selectedDate) ? 1 : 0
       const bDone = b.completedDates.includes(selectedDate) ? 1 : 0
       return aDone - bDone
     })
+  }, [filteredHabits, selectedDate])
+
+  const rangeStatus = useMemo(() => {
+    const statusMap: Record<string, RangeCompletionStatus> = {}
+
+    for (const range of DEFAULT_DAY_RANGES) {
+      const rangeHabits =
+        range.key === 'today'
+          ? habits
+          : habits.filter((h) => h.moment === range.key)
+
+      if (rangeHabits.length === 0) {
+        statusMap[range.key] = 'none'
+        continue
+      }
+
+      const doneCount = rangeHabits.filter((h) =>
+        h.completedDates.includes(selectedDate),
+      ).length
+
+      statusMap[range.key] =
+        doneCount === rangeHabits.length
+          ? 'all'
+          : doneCount > 0
+            ? 'some'
+            : 'none'
+    }
+
+    return statusMap
   }, [habits, selectedDate])
 
   const weekDays = useMemo(() => getWeekDays(), [])
@@ -104,9 +159,9 @@ export function TodayPage() {
       />
 
       <RangeSelector
-        selectedRange={selectedDate}
-        onSelectRange={setSelectedDate}
-        rangeStatus={dayStatus}
+        selectedRanges={selectedRanges}
+        onSelectRange={handleSelectRange}
+        rangeStatus={rangeStatus}
       />
 
       {sortedHabits.map((habit) => (

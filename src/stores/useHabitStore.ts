@@ -9,6 +9,7 @@ interface HabitState {
   addHabit: (name: string, goal: string) => void
   removeHabit: (habitId: string) => void
   resetDemo: () => void
+  resetHabits: () => void
 }
 
 function createInitialHabits(): Habit[] {
@@ -84,6 +85,15 @@ export const useHabitStore = create<HabitState>()(
         })),
 
       resetDemo: () => set({ habits: createInitialHabits() }),
+
+      resetHabits: () =>
+        set((state) => ({
+          habits: state.habits.map((habit) => ({
+            ...habit,
+            completedDates: [],
+            updatedAt: new Date().toISOString(),
+          })),
+        })),
     }),
     {
       name: 'tackles:habits-v1',
